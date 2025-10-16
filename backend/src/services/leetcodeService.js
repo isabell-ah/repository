@@ -11,13 +11,10 @@ class LeetCodeService {
     const cached = this.cache.get(cacheKey);
 
     if (cached && Date.now() - cached.timestamp < this.cacheExpiry) {
-      console.log('Returning cached LeetCode problems');
       return cached.data;
     }
 
     try {
-      console.log('Fetching problems from LeetCode API...');
-
       //fetch from LeetCode API
       const response = await this.makeRequest('https://leetcode.com/api/problems/all/');
 
@@ -35,16 +32,14 @@ class LeetCodeService {
             submissions: item.stat.total_submitted || 1000
           }));
 
-        console.log(`Fetched ${problems.length} problems from LeetCode API`);
         this.cache.set(cacheKey, { data: problems, timestamp: Date.now() });
         return problems;
       }
     } catch (error) {
-      console.warn('LeetCode API failed, using fallback problems:', error.message);
+      // LeetCode API failed, using fallback problems
     }
 
     // Fallback to static problems
-    console.log('Using fallback problems');
     const fallbackProblems = this.getFallbackProblems();
     this.cache.set(cacheKey, { data: fallbackProblems, timestamp: Date.now() });
     return fallbackProblems;
@@ -57,11 +52,8 @@ class LeetCodeService {
       const targetDifficulty = difficultyMap[difficulty] || difficulty.toLowerCase();
       
       const filtered = allProblems.filter(problem => problem.difficulty === targetDifficulty);
-      console.log(`getProblemsByDifficulty: ${difficulty} -> ${filtered.length} problems`);
-      
       return filtered.slice(0, limit);
     } catch (error) {
-      console.error('getProblemsByDifficulty error:', error);
       return [];
     }
   }

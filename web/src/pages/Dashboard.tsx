@@ -36,7 +36,10 @@ const Dashboard = () => {
         ? problems 
         : problems.filter(p => p.difficulty === selectedDifficulty);
 
-  
+    useEffect(() => {
+        handleRefresh();
+    }, []);
+
 
     const handleProblemClick = (problem: any) => {
         localStorage.setItem("selectedProblem", JSON.stringify(problem));

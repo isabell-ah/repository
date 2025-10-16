@@ -6,9 +6,15 @@ class ProblemController {
     try {
       const { search, difficulty, category, page = 1, limit = 50 } = req.query;
 
-    
       let allProblems = await leetcodeService.fetchProblems();
 
+      // Sort problems by difficulty: easy -> medium -> hard
+      const difficultyOrder = { 'easy': 1, 'medium': 2, 'hard': 3 };
+      allProblems.sort((a, b) => {
+        const orderA = difficultyOrder[a.difficulty] || 2;
+        const orderB = difficultyOrder[b.difficulty] || 2;
+        return orderA - orderB;
+      });
       
       if (search) {
         const searchLower = search.toLowerCase();
@@ -30,7 +36,6 @@ class ProblemController {
         );
       }
 
-     
       const skip = (parseInt(page) - 1) * parseInt(limit);
       const total = allProblems.length;
       const paginatedProblems = allProblems.slice(skip, skip + parseInt(limit));
@@ -45,8 +50,6 @@ class ProblemController {
         }
       });
     } catch (error) {
-      console.error('Get problems error:', error);
- 
       res.json({
         problems: [],
         pagination: {
@@ -62,10 +65,7 @@ class ProblemController {
   async getRandomProblem(req, res) {
     try {
       const { difficulty } = req.query;
-
-    
       let allProblems = await leetcodeService.fetchProblems();
-
       
       if (difficulty) {
         allProblems = allProblems.filter(problem =>
@@ -77,13 +77,11 @@ class ProblemController {
         return res.status(404).json({ error: 'No problems found' });
       }
 
-  
       const randomIndex = Math.floor(Math.random() * allProblems.length);
       const problem = allProblems[randomIndex];
 
       res.json(problem);
     } catch (error) {
-      console.error('Get random problem error:', error);
       res.json({ error: 'No random problem available right now' });
     }
   }
@@ -91,7 +89,6 @@ class ProblemController {
   //single problem by ID
   async getProblemById(req, res) {
     try {
-    
       const allProblems = await leetcodeService.fetchProblems();
       const problem = allProblems.find(p => p.id === req.params.id);
 
@@ -101,7 +98,6 @@ class ProblemController {
 
       res.json(problem);
     } catch (error) {
-      console.error('Get problem by ID error:', error);
       res.status(404).json({ error: 'Problem not found' });
     }
   }
